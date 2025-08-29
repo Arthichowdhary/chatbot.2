@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Chatbot</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f4f4f9; }
+        #chatbox { width: 60%; margin: 20px auto; background: white; border-radius: 10px; padding: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        #messages { height: 400px; overflow-y: scroll; border: 1px solid #ccc; padding: 10px; border-radius: 8px; margin-bottom: 15px; }
+        .user { text-align: right; margin: 5px; color: blue; }
+        .bot { text-align: left; margin: 5px; color: green; }
+        #input-area { display: flex; }
+        input { flex: 1; padding: 10px; border: 1px solid #ccc; border-radius: 8px; }
+        button { padding: 10px 15px; margin-left: 10px; border: none; background: blue; color: white; border-radius: 8px; cursor: pointer; }
+        button:hover { background: darkblue; }
+    </style>
+</head>
+<body>
+    <div id="chatbox">
+        <h2>Flask Chatbot</h2>
+        <div id="messages"></div>
+        <div id="input-area">
+            <input type="text" id="userInput" placeholder="Type your message...">
+            <button onclick="sendMessage()">Send</button>
+        </div>
+    </div>
+
+    <script>
+        async function sendMessage() {
+            const input = document.getElementById("userInput");
+            const message = input.value.trim();
+            if (!message) return;
+
+            addMessage("user", message);
+            input.value = "";
+
+            const response = await fetch("/chat", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ message })
+            });
+
+            const data = await response.json();
+            addMessage("bot", data.reply);
+        }
+
+        function addMessage(sender, text) {
+            const messagesDiv = document.getElementById("messages");
+            const msg = document.createElement("div");
+            msg.className = sender;
+            msg.innerText = text;
+            messagesDiv.appendChild(msg);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+    </script>
+</body>
+</html>
